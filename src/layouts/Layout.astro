@@ -34,10 +34,10 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://vospr.github.
       <div class="wrap">
         <a class="brand" href="/">Andrey Popov</a>
         <nav class="nav">
-          <a href="/ai-solutions">AI</a>
+          <a href="/ai-solutions">AI Solutions</a>
           <a href="/ml-data-science">ML + Data Science</a>
-          <a href="/software-engineering">Software</a>
-          {SHOW_CV && <a class="cv" href="/cv.pdf">CV ↓</a>}
+          <a href="/software-engineering">Software Engineering</a>
+          {SHOW_CV && <a class="cv" href="/cv.pdf" target="_blank" rel="noopener">Download CV</a>}
         </nav>
       </div>
     </header>
@@ -55,6 +55,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://vospr.github.
     --fg: #15171a; --bg: #fafaf8; --surface: #ffffff; --muted: #5c6066; --tag-fg: #3a3d42;
     --hook-color: #33363b; --accent: #3557e8; --accent-hover: #1f3fc4;
     --border: #e4e4e0; --border-strong: #d8d8d3; --divider: #efefeb; --status: #2e8540;
+    --area-ai: #1f7a3a; --area-ml: #985a00; --area-sw: #3557e8;
     --btn-primary-bg: #15171a; --btn-primary-fg: #ffffff; --btn-primary-hover: #33363b;
     --font-heading: 'Source Serif 4', Georgia, serif;
     --font-body: 'IBM Plex Sans', system-ui, sans-serif;
@@ -63,9 +64,10 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://vospr.github.
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --fg: #ededed; --bg: #0f1012; --surface: #16181b; --muted: #9a9ea4; --tag-fg: #c4c7cb;
+      --fg: #ededed; --bg: #0f1012; --surface: #16181b; --muted: #a9adb4; --tag-fg: #c4c7cb;
       --hook-color: #d4d6d9; --accent: #7b93ff; --accent-hover: #a3b4ff;
       --border: #2a2c30; --border-strong: #34373c; --divider: #222428; --status: #4cc36a;
+      --area-ai: #6fcf97; --area-ml: #f2b36b; --area-sw: #7b93ff;
       --btn-primary-bg: #ededed; --btn-primary-fg: #0f1012; --btn-primary-hover: #d4d6d9;
     }
   }
@@ -78,14 +80,16 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://vospr.github.
   .site-header { border-bottom: 1px solid var(--border); }
   .site-header .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 24px; padding-top: 18px; padding-bottom: 18px; }
   .brand { font: 600 18px var(--font-heading); color: var(--fg); text-decoration: none; }
-  .nav { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 15px; }
   .nav a { color: var(--muted); text-decoration: none; }
   .nav a:hover { color: var(--fg); }
-  .nav a.cv { color: var(--accent); font-weight: 500; }
+  .nav a.cv { color: var(--btn-primary-fg); background: var(--accent); font-weight: 600; padding: 9px 16px; border-radius: var(--radius); }
+  .nav a.cv:hover { color: var(--btn-primary-fg); background: var(--accent-hover); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--radius); }
   .label { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
   .meta { font: 12px var(--font-mono); color: var(--muted); }
   .meta a { color: var(--muted); text-decoration: none; }
-  h1 { font: 600 40px/1.12 var(--font-heading); letter-spacing: -.01em; margin: 0; text-wrap: pretty; }
+  h1 { font: 600 clamp(36px, 6vw, 52px)/1.1 var(--font-heading); letter-spacing: -.01em; margin: 0; text-wrap: pretty; }
   .home { display: flex; flex-direction: column; gap: 56px; padding-top: 56px; padding-bottom: 64px; }
   .hero { max-width: var(--measure); display: flex; flex-direction: column; gap: 18px; }
   .avail { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
@@ -93,7 +97,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://vospr.github.
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status); }
   .lede { margin: 0; font-size: 18px; color: var(--hook-color); text-wrap: pretty; }
   .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-  .btn { font-size: 14px; padding: 10px 16px; border-radius: var(--radius); text-decoration: none; border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; padding: 0 18px; border-radius: var(--radius); text-decoration: none; border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg); }
   .btn:hover { border-color: var(--accent); color: var(--fg); }
   .btn.primary { background: var(--btn-primary-bg); color: var(--btn-primary-fg); border-color: var(--btn-primary-bg); font-weight: 500; }
   .btn.primary:hover { background: var(--btn-primary-hover); color: var(--btn-primary-fg); }
@@ -112,13 +116,21 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://vospr.github.
   }
   .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
   .cv-icon { font: 600 13px/1 var(--font-mono); letter-spacing: .02em; }
-  .list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 28px; padding: 18px 0; border-top: 1px solid var(--border); color: var(--fg); text-decoration: none; }
+  .list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .list-head .label { margin: 0; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 40px; padding: 32px 0; border-bottom: 1px solid var(--border); color: var(--fg); text-decoration: none; }
+  @media (min-width: 760px) { .row { grid-template-columns: 260px minmax(0, 1fr); } }
   .row:hover { color: var(--accent); }
-  .row .t { font-weight: 600; font-size: 17px; display: block; }
-  .row .sum { font-size: 15px; color: var(--hook-color); display: block; margin-bottom: 8px; text-wrap: pretty; }
+  .row .t { font-weight: 600; font-size: 19px; line-height: 1.3; display: block; margin-bottom: 8px; }
+  .area-tag { display: inline-flex; align-items: center; gap: 7px; font: 500 12px var(--font-mono); color: var(--tag-fg); }
+  .area-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--area-c, var(--muted)); }
+  .row[data-area="ai-solutions"] { --area-c: var(--area-ai); }
+  .row[data-area="ml-data-science"] { --area-c: var(--area-ml); }
+  .row[data-area="software-engineering"] { --area-c: var(--area-sw); }
+  .row .stack { display: block; font: 12.5px/1.6 var(--font-mono); color: var(--tag-fg); }
+  .row .sum { font-size: 16.5px; line-height: 1.6; color: var(--hook-color); display: block; margin-bottom: 12px; max-width: 62ch; text-wrap: pretty; }
   .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-  .area { display: flex; justify-content: space-between; gap: 10px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-decoration: none; font-weight: 600; }
+  .area { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 18px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-decoration: none; font-weight: 600; }
   .area:hover { border-color: var(--accent); color: var(--fg); }
   .area .meta { font-weight: 400; }
   .divider { border: none; border-top: 4px dashed var(--border); margin: 0; }

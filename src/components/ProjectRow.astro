@@ -4,13 +4,13 @@ const tags = project.data.keyTags?.length
   ? project.data.keyTags
   : project.data.stackGroups.flatMap((g: { items: string[] }) => g.items).slice(0, 4);
 ---
-<a class="row" href={`/projects/${project.id}`}>
+<a class="row" href={`/projects/${project.id}`} data-area={project.data.category}>
   <div>
     <span class="t">{project.data.title}</span>
-    {showArea && <span class="meta">{areaLabel}</span>}
+    {showArea && <span class="area-tag">{areaLabel}</span>}
   </div>
   <div>
     <span class="sum">{project.data.summary}</span>
-    <span class="meta">{tags.join(' · ')}</span>
+    <span class="stack">{tags.join(' · ')}</span>
   </div>
 </a>

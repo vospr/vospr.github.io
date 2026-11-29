@@ -5,13 +5,7 @@ const WORKER_URL = 'https://andrey-portfolio-chat.vospr2.workers.dev/chat';
 
 <div id="chat-root">
   <button id="chat-launcher" class="cw-launcher" aria-label="Ask about my work">
-    <span class="cw-launcher-icon">
-      <picture>
-        <source media="(max-width: 480px)" srcset="/chat-verdict-dial-mobile.svg" />
-        <img src="/chat-verdict-dial.svg" width="64" height="64" alt="" aria-hidden="true" />
-      </picture>
-      <span class="cw-launcher-dot"></span>
-    </span>
+    <span class="cw-launcher-dot" aria-hidden="true"></span>
     Ask about my work
   </button>
 
@@ -262,14 +256,14 @@ const WORKER_URL = 'https://andrey-portfolio-chat.vospr2.workers.dev/chat';
     display: flex;
     align-items: center;
     gap: 10px;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--surface);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
     color: var(--fg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 16px 6px 6px;
-    font: 600 17px var(--font-body);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 18px;
+    font: 500 14px var(--font-body);
     cursor: pointer;
     transition: color 120ms ease;
   }
@@ -283,14 +277,11 @@ const WORKER_URL = 'https://andrey-portfolio-chat.vospr2.workers.dev/chat';
     display: block;
   }
   .cw-launcher-dot {
-    position: absolute;
-    bottom: -2px;
-    right: -2px;
-    width: 7px;
-    height: 7px;
+    flex: none;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: #FFFFFF;
-    border: 2px solid #000000;
+    background: var(--accent);
   }
 
   .cw-panel {
@@ -511,7 +502,6 @@ const WORKER_URL = 'https://andrey-portfolio-chat.vospr2.workers.dev/chat';
   }
 
   @media (max-width: 480px) {
-    .cw-launcher-dot { background: #000000; border-color: #FFFFFF; }
     .cw-panel {
       inset: 0;
       width: 100%;
