@@ -52,16 +52,35 @@ const WORKER_URL = 'https://andrey-portfolio-chat.vospr2.workers.dev/chat';
   const input = document.getElementById('chat-input');
   const sendBtn = document.getElementById('chat-send');
   const projectsOnly = 'I can help with the projects, tech stack and engineering experience in this portfolio.';
-  const nameParts = document.title.split(' · ').at(-1).match(/[\p{L}\p{N}]+/gu) || [];
-  const ownerName = nameParts.length > 1
-    ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${[nameParts.join('[\\s._-]*'), ...nameParts].join('|')})(?![\\p{L}\\p{N}])`, 'giu')
-    : null;
+  // SHA-256 hashes of the owner's name variants keep the browser filter
+  // independent of page titles without embedding the name in the widget.
+  const ownerNameHashes = new Set([
+    '766a5ad0a3494a7f2089692e368ac32f974ab0995a32ba605c64148de06f6a05',
+    'b9352494463399aa6a44ed5e39425b8a0bc39b2fc3d0184ba2583ce9bc4e4c1d',
+    '320ab1ef1c7633405332bc4f51b4142de1334d2f8e0f37b261a808aba749e327',
+    'e55b153174b25f7c60672eced3878c1a8cd9bb7ed97ccb415ade0af890ce084e',
+    'ee86a2bbd8243ce1456fc6d5e7f6ec68e1d674da481ef0604363f7f63d6f56f5',
+    '71af2bdf535e0118b9ec07d873e89671536f1813c246347a40eae69a979ae510',
+    'd48f867e85cb809fa76d7124805ccefd55a1dcf8c0d03ffcac646557533c93fb',
+    '6992dd2d09a63c039c93728fdceba18fccd4f16cabe2e0188e4dbd87fc1aca6d',
+    '5357b1d90022a3b3c68abde732bcb1aa18476e7762c2b73ee28844507c149b8e',
+    '2e1f719b48a6d300d076a1a5e588868d07cbb214aaa923c8bdc3e3cc72e0d8a2',
+  ]);
+  const candidateWord = /(?<![\p{L}\p{N}])(?:\p{L}{5,6}|\p{L}{11})(?![\p{L}\p{N}])/gu;
+  const encoder = new TextEncoder();
 
-  function redactOwnerName(text) {
-    if (!ownerName) return text;
+  async function redactOwnerName(text) {
     const normalised = text.normalize('NFKC').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '');
-    const redacted = normalised.replace(ownerName, 'the portfolio author');
-    return redacted === normalised ? text : redacted;
+    const words = new Set((normalised.match(candidateWord) || []).map((word) => word.toLowerCase()));
+    const names = new Set();
+    await Promise.all([...words].map(async (word) => {
+      const digest = await crypto.subtle.digest('SHA-256', encoder.encode(word));
+      const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      if (ownerNameHashes.has(hash)) names.add(word);
+    }));
+    if (!names.size) return text;
+    return normalised.replace(candidateWord, (word) => names.has(word.toLowerCase()) ? 'the portfolio author' : word)
+      .replace(/the portfolio author(?:[\s._-]+the portfolio author)+/g, 'the portfolio author');
   }
 
   let history = [];
@@ -219,7 +238,7 @@ const WORKER_URL = 'https://andrey-portfolio-chat.vospr2.workers.dev/chat';
   }
 
   async function sendMessage(text, { skipEcho = false } = {}) {
-    text = redactOwnerName(text);
+    text = await redactOwnerName(text);
     lastUserMessage = text;
     if (!skipEcho) addUser(text);
     if (/^who(?:\s+is|['’]s)\s+(?:the\s+)?portfolio (?:author|owner)[?!.\s]*$/i.test(text)) {
@@ -239,7 +258,7 @@ const WORKER_URL = 'https://andrey-portfolio-chat.vospr2.workers.dev/chat';
       const data = await res.json();
       typingEl.remove();
       const answer = data.text || 'No response.';
-      const safeAnswer = redactOwnerName(answer) === answer ? answer : projectsOnly;
+      const safeAnswer = await redactOwnerName(answer) === answer ? answer : projectsOnly;
       addAssistant(safeAnswer);
       history.push({ role: 'user', text });
       history.push({ role: 'bot', text: safeAnswer });
