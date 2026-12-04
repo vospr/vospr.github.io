@@ -42,9 +42,6 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://vospr.github.
       </div>
     </header>
     <slot />
-    <footer class="site-footer">
-      <div class="wrap">Andrey Popov — AI Solutions Engineer</div>
-    </footer>
     <ChatWidget />
   </body>
 </html>
@@ -151,6 +148,4 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://vospr.github.
   .aside .grp { display: flex; flex-direction: column; gap: 6px; }
   .aside .items { font: 13px/1.7 var(--font-mono); color: var(--tag-fg); }
   .aside a { font: 14px var(--font-mono); text-decoration: none; }
-  .site-footer { border-top: 1px solid var(--border); }
-  .site-footer .wrap { padding-top: 28px; padding-bottom: 28px; font-size: 13px; color: var(--muted); }
 </style>
